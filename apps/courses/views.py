@@ -1,29 +1,30 @@
 from django.shortcuts import render
+from .models.course import Course
+from django.db.models import Q
+from django.core.paginator import Paginator
 
 # Create your views here.
 def course_list(request):
-    courses = [
-        {
-            'id': 1, 
-            'level': 'Principiante', 
-            'rating': 4.8,
-            'course_title': 'Python: fundamentos hasta los detalles', 
-            'instructor': 'Alison Walsh', 
-            'course_image': 'images/curso_1.jpg', 
-            'instructor_image': 'https://randomuser.me/api/portraits/women/68.jpg'
-        },
-        {
-            'id': 2, 
-            'level': 'Experto', 
-            'rating': 3.8,
-            'course_title': 'Hello world', 
-            'instructor': 'Alison Torres', 
-            'course_image': 'images/curso_1.jpg', 
-            'instructor_image': 'https://randomuser.me/api/portraits/women/69.jpg'
-        }
-    ]
+    courses = Course.objects.all()
+    query = request.GET.get("q")
+    if query:
+        courses = courses.filter(
+            Q(title__icontains=query) | Q(owner__first_name__icontains=query)#debe de contener la palabra que busca el usuario
+        )
+
+    paginator = Paginator(courses, 8)
+    page_number = request.GET.get("page")
+    courses_obj = paginator.get_page(page_number)
+
+    query_params = request.GET.copy()#obtener y copiar los parametros de la url
+    if "page" in query_params:
+        query_params.pop("page")
+    query_string = query_params.urlencode()
+
     return render(request, "courses/courses.html", {
-        "courses": courses
+        'courses_obj': courses_obj,
+        'query': query,
+        'query_string': query_string
     })
 
 def course_detail(request):
