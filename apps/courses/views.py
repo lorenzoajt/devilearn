@@ -29,9 +29,11 @@ def course_list(request):
 
 def course_detail(request,slug):
     course = get_object_or_404(Course, slug=slug)
+    modules = course.modules.prefetch_related('contents')
 
     return render(request, "courses/course_detail.html", {
-        "course": course
+        "course": course,
+        'modules': modules
     })
 
 def course_lessons(request):

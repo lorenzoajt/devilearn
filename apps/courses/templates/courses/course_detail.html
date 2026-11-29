@@ -25,13 +25,31 @@
                 <div class="course-sections">
                     <h2>Contenido del curso</h2>
                     <div class="accordion">
-                        {% for section in course.course_content %}
+                        {% for module in modules %}
                         <div class="accordion-item">
-                            <button class="accordion-header">Sección {{section.id}} : {{section.name}}</button>
+                            <button class="accordion-header">Sección {{foorloop.counter}} : {{module.title}}</button>
                             <div class="accordion-content">
                                 <ul>
-                                    {% for lesson in section.lessons %}
-                                    <li><i class="fa-solid {% if lesson.type == 'video' %}fa-video {% else %} fa-file{% endif %}"></i>{{lesson.name}}</li>                                    
+                                    {% for content in module.contents.all %}
+                                        <li>
+                                            {% if content.content_type.model == "video" %}                                            
+                                                <i class="fa-solid fa-video"></i>
+                                            {% endif %}
+                                            {% if content.content_type.model == "file" %}                                            
+                                                <i class="fa-solid fa-file"></i>
+                                            {% endif %}
+
+                                            {% if content.content_type.model == "text" %}                                            
+                                                <i class="fa-solid fa-align-left"></i>
+                                            {% endif %}
+                                            {% if content.content_type.model == "image" %}                                            
+                                                <i class="fa-solid fa-image"></i>
+                                            {% endif %}
+                                            {{content.item.title}}
+                                        </li>
+                                        {% empty %}
+                                        <li>sin contenido</li>
+                                    
                                     {% endfor %}
                                 </ul>
                             </div>
