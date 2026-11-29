@@ -8,6 +8,7 @@ def course_list(request):
     courses = Course.objects.all()
     query = request.GET.get("q")
     if query:
+        #puedes usar operadores logicos con Q
         courses = courses.filter(
             Q(title__icontains=query) | Q(owner__first_name__icontains=query)#debe de contener la palabra que busca el usuario
         )
