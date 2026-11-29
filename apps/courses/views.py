@@ -39,28 +39,11 @@ def course_detail(request,slug):
     })
 
 def course_lessons(request, slug):
-    lesson = {
-        'course_title': 'Django: Crea aplicaciones web robustas con Python',
-        'course_progress': 30,
-        'course_content': [
-            {
-                'id': 1,
-                'name': 'Introducción al curso',
-                'total_lessons': 6,
-                'complete_lessons': 3,
-                'lessons': [
-                    {
-                        'name': '¿Qué aprenderás en el curso?',
-                        'type': 'video'
-                    },
-                    {
-                        'name': 'Hello World',
-                        'type': 'file'
-                    }
-                ]
-            }
-        ]
-    }
+    course = get_object_or_404(Course, slug=slug)
+    course_title = course.title
+    modules = course.modules.prefetch_related('contents') #course.modules existe gracias al related_name en Module: course = models.ForeignKey(Course, related_name="modules", ...)
+    
     return render(request, "courses/course_lessons.html", {
-        "lesson": lesson
+        'course_title': course_title,
+        'modules': modules
     })
