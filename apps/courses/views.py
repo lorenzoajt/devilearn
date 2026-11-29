@@ -30,13 +30,15 @@ def course_list(request):
 def course_detail(request,slug):
     course = get_object_or_404(Course, slug=slug)
     modules = course.modules.prefetch_related('contents')
+    total_contents = sum(module.contents.count() for module in modules )
 
     return render(request, "courses/course_detail.html", {
         "course": course,
-        'modules': modules
+        'modules': modules,
+        'total_contents': total_contents
     })
 
-def course_lessons(request):
+def course_lessons(request, slug):
     lesson = {
         'course_title': 'Django: Crea aplicaciones web robustas con Python',
         'course_progress': 30,
